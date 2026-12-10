@@ -193,7 +193,9 @@ describe("Antigravity adapter", () => {
         subagents: Array.from({ length: 8 }, (_, i) => ({ name: `researcher-${i}`, status: "completed" })),
       })
       for (const line of text.split("\n")) expect(vlen(line)).toBeLessThanOrEqual(width)
-      for (let i = 0; i < 8; i++) expect(text).toContain(`researcher-${i}`)
+      for (let i = 0; i < 5; i++) expect(text).toContain(`researcher-${i}`)
+      expect(text).not.toContain("researcher-5")
+      expect(text).toContain("+3")
     }
   })
 
