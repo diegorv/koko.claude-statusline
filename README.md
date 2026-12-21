@@ -21,7 +21,7 @@ Works on any terminal with true-color support (iTerm2, Ghostty, Kitty, Alacritty
 | Claude Code | `src/index.ts` or the release bundle | Session JSON on stdin, local configuration and transcript |
 | Antigravity CLI | Same command with `--agent antigravity` or automatic product detection | Session JSON on stdin |
 | OpenCode 2.4.x | Local TUI plugin at `integrations/opencode` | Reactive host caches, server VCS and the measured slot width |
-| Codex CLI 0.171.0 and 0.172.0 | [Experimental stdio provider](docs/CODEX.md) at `integrations/codex` | Codex polls the displayed thread. Local Git details arrive asynchronously. |
+| Codex CLI 0.171.0, 0.172.0 and 0.179.0 | [Experimental stdio provider](docs/CODEX.md) at `integrations/codex` | Codex polls the displayed thread. Local Git details arrive asynchronously. |
 
 The command and plugin share the session and workspace contracts, panel renderer and pane-header exporter. The command reads local Git state. OpenCode uses its existing server connection, which also supports remote workspaces.
 

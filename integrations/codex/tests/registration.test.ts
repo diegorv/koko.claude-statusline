@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test"
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs"
+import { constants, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { spawnSync } from "node:child_process"
@@ -24,12 +24,12 @@ function fixture() {
   }
   fakeCodex("0.172.0")
   const env = { HOME: user, CODEX_HOME: home, PATH: binaryDir + ":" + process.env.PATH }
-  const cli = (action: string, overrides = {}) => spawnSync(process.execPath,
+  const cli = (action: string, overrides = {}, runtime = process.execPath) => spawnSync(runtime,
     [join(import.meta.dir, "../register.ts"), action], { env: { ...env, ...overrides }, cwd, encoding: "utf8" })
   const run = (action: "install" | "remove" | "preview", onJournal?: () => void) =>
     registration(action, home, '/opt/Bun "nightly"/bun', '/checkout with space/server.ts', onJournal)
   const read = () => readFileSync(config, "utf8")
-  return { home, cwd, config, cli, run, read, fakeCodex }
+  return { dir: realpathSync(dir), home, cwd, config, cli, run, read, fakeCodex }
 }
 
 test("preview, diagnose, install and remove through the public command using a custom Codex home", () => {
@@ -175,4 +175,30 @@ test("public removal preserves user comments inside an expanded server's argumen
   expect(removed.stdout).toContain("with user comments")
   expect(read()).toContain(block)
   expect(valueAt(read(), settings.selection)).toBeUndefined()
+})
+
+test.each([
+  ["mise", "mise/installs/bun/1.2.3", "mise/installs/bun/latest"],
+  ["Homebrew", "Cellar/bun/1.2.3", "opt/bun"],
+])("registers the %s path that survives a Bun upgrade", (_, versioned, stable) => {
+  const { dir, cli, read } = fixture()
+  const bin = join(dir, versioned, "bin")
+  mkdirSync(bin, { recursive: true })
+  copyFileSync(process.execPath, join(bin, "bun"), constants.COPYFILE_FICLONE)
+  const runtime = join(bin, "bun")
+  expect(cli("install", {}, runtime).status).toBe(0)
+  expect(valueAt(read(), settings.server)).toMatchObject({ command: runtime })
+  expect(cli("remove", {}, runtime).status).toBe(0)
+
+  mkdirSync(join(dir, stable, ".."), { recursive: true })
+  symlinkSync(join(dir, versioned), join(dir, stable))
+  expect(cli("install", {}, runtime).status).toBe(0)
+  expect(valueAt(read(), settings.server)).toMatchObject({ command: join(dir, stable, "bin/bun") })
+  expect(cli("doctor", {}, runtime).status).toBe(0)
+})
+
+test("accepts Codex 0.179.0", () => {
+  const { cli, fakeCodex } = fixture()
+  fakeCodex("0.179.0")
+  expect(cli("install").status).toBe(0)
 })

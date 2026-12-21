@@ -66,11 +66,20 @@ function projectProblems(workspace: string, home: string) {
   }
 }
 
+// process.execPath names a versioned directory that mise and Homebrew delete on upgrade.
+// Both keep a link to the current version, which can be registered instead.
+function stableRuntime(path: string) {
+  const link = path
+    .replace(/\/mise\/installs\/bun\/[^/]+\//, "/mise/installs/bun/latest/")
+    .replace(/\/Cellar\/bun\/[^/]+\//, "/opt/bun/")
+  return existsSync(link) && realpathSync(link) === realpathSync(path) ? link : path
+}
+
 function versionProblem() {
   const version = spawnSync("codex", ["--version"], { encoding: "utf8", timeout: 3_000 })
   if (version.status !== 0) return "Codex executable is unavailable on this host."
   const value = version.stdout.trim()
-  return /^codex-cli 0\.(171|172)\.0$/.test(value) ? null : "Unsupported Codex version: " + value + ". Tested contract: 0.171.0 and 0.172.0."
+  return /^codex-cli 0\.(171|172|179)\.0$/.test(value) ? null : "Unsupported Codex version: " + value + ". Tested contract: 0.171.0, 0.172.0 and 0.179.0."
 }
 
 function main(args: string[]) {
@@ -81,7 +90,7 @@ function main(args: string[]) {
   const home = process.env.CODEX_HOME || join(homedir(), ".codex")
   if (!isAbsolute(home)) throw new Error("CODEX_HOME must be an absolute user-level directory.")
   const root = canonical(resolve(home))
-  const runtime = process.execPath
+  const runtime = stableRuntime(process.execPath)
   const entry = fileURLToPath(new URL("./server.ts", import.meta.url))
   if (wrongDestination(root)) throw new Error("Wrong configuration scope: CODEX_HOME is a project .codex directory at " + root)
   const scope = projectProblems(process.cwd(), root)

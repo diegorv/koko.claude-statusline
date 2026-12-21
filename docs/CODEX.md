@@ -1,6 +1,6 @@
 # Native Codex footer
 
-Koko runs as a persistent stdio MCP server for the experimental custom statusline in stock Codex CLI 0.171.0 and 0.172.0. Each resource read describes the thread currently displayed. The provider returns one JSON text resource at the requested URI. A successful read starts a one-second wait before the next poll. Each read has its own one-second deadline.
+Koko runs as a persistent stdio MCP server for the experimental custom statusline in stock Codex CLI 0.171.0, 0.172.0 and 0.179.0. Each resource read describes the thread currently displayed. The provider returns one JSON text resource at the requested URI. A successful read starts a one-second wait before the next poll. Each read has its own deadline: one second in 0.171.0 and 0.172.0, five in 0.179.0.
 
 ## Reading the footer
 
@@ -30,7 +30,7 @@ bun integrations/codex/register.ts install
 bun integrations/codex/register.ts doctor
 ```
 
-The preview names the configuration file and each change. Installation registers the current Bun executable and the absolute path to `integrations/codex/server.ts` as the user-level stdio server `koko-statusline`, enables `features.tui_extensions_statusline`, and selects the `statusline` tool. A conflicting server under that name requires resolution by its owner. The helper supports Codex CLI 0.171.0 and 0.172.0. Project-level MCP or plugin overrides can make a user-level provider ineligible. Doctor checks the current workspace for project server registrations and for feature or selection settings that override the user configuration when the project is trusted.
+The preview names the configuration file and each change. Installation registers the current Bun executable (through the `latest` link of a mise install or the `opt` link of a Homebrew one, so upgrades keep it valid) and the absolute path to `integrations/codex/server.ts` as the user-level stdio server `koko-statusline`, enables `features.tui_extensions_statusline`, and selects the `statusline` tool. A conflicting server under that name requires resolution by its owner. The helper supports Codex CLI 0.171.0, 0.172.0 and 0.179.0. Project-level MCP or plugin overrides can make a user-level provider ineligible. Doctor checks the current workspace for project server registrations and for feature or selection settings that override the user configuration when the project is trusted.
 
 Restart Codex and start a conversation in the workspace. Open **Choose a status line provider** in `/statusline` and select **Koko**. Codex reads the displayed thread from `ui://koko-statusline/footer`. After a failed read, press F2 to inspect the error, correct the problem, and reselect Koko to restart polling. Restart the stdio process after changing the provider's code.
 
