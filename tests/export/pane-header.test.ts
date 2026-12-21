@@ -9,7 +9,7 @@ const TMP_DIR = join(tmpdir(), "claude-statusline-pane-header-tests")
 
 const data: SessionData = {
   agent: "claude", model: "Opus 5.5 1M", effortLevel: null, state: null,
-  contextPercent: 37.4, contextTokens: 1000, contextWindowSize: null,
+  contextPercent: 37.4, contextTokens: 1000, contextWindowSize: null, compactWindowSize: null,
   cost: 21.09, costEstimated: null, durationMs: null, linesAdded: null, linesRemoved: null,
   cwd: "", sessionId: null, sessionName: "kitty bar", rateLimits: [],
   vimMode: null, worktree: null, outputStyle: null,

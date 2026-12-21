@@ -58,6 +58,13 @@ export function contextTokenRatio(occupied: number, capacity: number): string {
   return `${formatTokens(occupied)}/${formatTokens(capacity)}`
 }
 
+/** Occupied tokens against the compaction window, with the model window in parentheses when they differ. */
+export function contextTokenLabel(occupied: number, windowSize: number, compactWindow: number | null): string {
+  if (compactWindow === null) return `${formatTokens(occupied)} (${formatTokens(windowSize)})`
+  const ratio = contextTokenRatio(occupied, compactWindow)
+  return compactWindow < windowSize ? `${ratio} (${formatTokens(windowSize)})` : ratio
+}
+
 function compactMeter(percent: number, shown: number): StyledText {
   const width = 4
   const filled = filledCells(percent, width)

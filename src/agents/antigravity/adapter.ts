@@ -62,6 +62,7 @@ export function mapAntigravityInput(raw: Record<string, unknown>, now = Date.now
     // used_percentage. Keep the native percentage; do not invent a token count.
     contextTokens: null,
     contextWindowSize: number(context.context_window_size) || null,
+    compactWindowSize: null,
     cost: number(cost.total_usd),
     costEstimated: cost.estimated !== false,
     durationMs: null,

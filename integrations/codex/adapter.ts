@@ -88,6 +88,7 @@ export function mapCodexSnapshot(state: unknown): AgentSnapshot {
       contextPercent: observed(context?.used_percentage),
       contextTokens: observed(context?.used_tokens),
       contextWindowSize: observed(context?.context_window_size),
+      compactWindowSize: null,
       cost: observed(object(usage?.cost)?.total_cost_usd),
       costEstimated: null,
       durationMs: null,

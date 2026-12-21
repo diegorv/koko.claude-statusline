@@ -114,6 +114,28 @@ describe("mapClaudeInput", () => {
     const result = mapClaudeInput(raw)
     expect(result.rateLimits).toEqual([])
   })
+
+  // Claude Code v2.1.336+ reports used_percentage against the auto-compact
+  // window, rounded to an integer, without reporting the window itself.
+  const usage = (tokens: number, pct: number, size = 1_000_000) => ({
+    context_window: { used_percentage: pct, context_window_size: size, current_usage: { input_tokens: 2, cache_creation_input_tokens: 693, cache_read_input_tokens: tokens - 695 } },
+  })
+
+  test("recovers the auto-compact window from the token count and percentage", () => {
+    expect(mapClaudeInput(usage(362_223, 90)).compactWindowSize).toBe(400_000)
+    expect(mapClaudeInput(usage(115_994, 29)).compactWindowSize).toBe(400_000)
+    expect(mapClaudeInput(usage(60_069, 15)).compactWindowSize).toBe(400_000)
+  })
+
+  test("caps the recovered window at the model's context window", () => {
+    expect(mapClaudeInput(usage(362_223, 36)).compactWindowSize).toBe(1_000_000)
+  })
+
+  test("leaves the auto-compact window unknown below 10% or without usage", () => {
+    expect(mapClaudeInput(usage(20_000, 5)).compactWindowSize).toBeNull()
+    expect(mapClaudeInput({ context_window: { used_percentage: 50, context_window_size: 1_000_000 } }).compactWindowSize).toBeNull()
+    expect(mapClaudeInput({}).compactWindowSize).toBeNull()
+  })
 })
 
 test("keeps the transcript-derived width key separate from shared session facts", () => {

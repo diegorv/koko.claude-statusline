@@ -13,9 +13,28 @@ function compactModelName(name: string): string {
   return name.replace(/\s*\(\s*([0-9.]+[kKmM])\s+context\s*\)/i, " $1")
 }
 
+/**
+ * Claude Code (v2.1.336+) reports used_percentage against the auto-compact
+ * window without reporting that window. Recover it from the token count. The
+ * percentage arrives as an integer, so the result only holds to the nearest
+ * 100k, and only from 10% up.
+ * https://code.claude.com/docs/en/statusline#context-window-fields
+ */
+function recoverCompactWindow(tokens: number | null, percent: number, windowSize: number | null): number | null {
+  if (tokens === null || windowSize === null || percent < 10) return null
+  return Math.min(windowSize, Math.round(tokens / percent / 1_000) * 100_000)
+}
+
 export function mapClaudeInput(raw: any): SessionData {
   const rateLimitFiveHour = raw.rate_limits?.five_hour
   const rateLimitSevenDay = raw.rate_limits?.seven_day
+  const contextPercent: number = raw.context_window?.used_percentage ?? 0
+  const contextTokens = (() => {
+    const u = raw.context_window?.current_usage
+    if (!u) return null
+    return (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0)
+  })()
+  const contextWindowSize: number | null = raw.context_window?.context_window_size ?? null
 
   return {
     agent: "claude",
@@ -23,18 +42,15 @@ export function mapClaudeInput(raw: any): SessionData {
     costEstimated: null,
     state: null,
     model:    compactModelName(raw.model?.display_name ?? "Unknown"),
-    contextPercent: raw.context_window?.used_percentage ?? 0,
-    contextTokens: (() => {
-      const u = raw.context_window?.current_usage
-      if (!u) return null
-      return (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0)
-    })(),
+    contextPercent,
+    contextTokens,
     cost:     raw.cost?.total_cost_usd ?? null,
     durationMs: raw.cost?.total_duration_ms ?? null,
     linesAdded:  raw.cost?.total_lines_added ?? 0,
     linesRemoved: raw.cost?.total_lines_removed ?? 0,
     cwd:      raw.workspace?.current_dir ?? raw.cwd ?? "",
-    contextWindowSize: raw.context_window?.context_window_size ?? null,
+    contextWindowSize,
+    compactWindowSize: recoverCompactWindow(contextTokens, contextPercent, contextWindowSize),
     sessionName: raw.session_name ?? null,
     sessionId: raw.session_id || (raw.transcript_path ? basename(raw.transcript_path, ".jsonl") : null),
     rateLimits: [

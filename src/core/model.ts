@@ -41,6 +41,12 @@ export interface SessionData {
   linesRemoved: number | null
   cwd: string
   contextWindowSize: number | null
+  /**
+   * Token count `contextPercent` is measured against when it is smaller than
+   * `contextWindowSize`, as with Claude's auto-compact window, else the context
+   * window itself. Null when unknown.
+   */
+  compactWindowSize: number | null
   sessionName: string | null
   /** Provider conversation ID; Claude falls back to its transcript filename. */
   sessionId: string | null

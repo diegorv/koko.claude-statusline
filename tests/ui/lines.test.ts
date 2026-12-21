@@ -11,10 +11,13 @@ const layout: PanelLayout = { terminalWidth: null, rightMargin: 0, frameWidth: "
 const MINIMAL_DATA: SessionData = {
   agent: "claude", effortLevel: null, costEstimated: false, state: null,
   model: "Opus", contextPercent: 50, contextTokens: null, cost: 0.05, durationMs: 60000,
-  linesAdded: 0, linesRemoved: 0, cwd: "/tmp", contextWindowSize: null,
+  linesAdded: 0, linesRemoved: 0, cwd: "/tmp", contextWindowSize: null, compactWindowSize: null,
   sessionName: null, sessionId: null, rateLimits: [],
   vimMode: null, worktree: null, outputStyle: null,
 }
+
+/** The header renders spaces as non-breaking spaces. */
+const plain = (s: string) => s.replace(/\u00A0/g, " ")
 
 const EMPTY_RESULT: RenderResult = { session: [], activity: [], activityTitle: "", effort: null }
 
@@ -43,6 +46,24 @@ describe("renderLines header", () => {
   test("omits duration when < 1 second", () => {
     const data = { ...MINIMAL_DATA, durationMs: 500 }
     expect(renderLines(data, EMPTY_RESULT, layout)).not.toContain("⏱")
+  })
+
+  test("shows context tokens against the auto-compact window and the model window", () => {
+    const data = { ...MINIMAL_DATA, contextPercent: 90, contextTokens: 359_000, contextWindowSize: 1_000_000, compactWindowSize: 400_000 }
+    expect(renderLines(data, EMPTY_RESULT, layout)).toContain("90%")
+    expect(plain(renderLines(data, EMPTY_RESULT, layout))).toContain("359k/400k (1m)")
+  })
+
+  test("shows a single ratio when the auto-compact window is the model window", () => {
+    const data = { ...MINIMAL_DATA, contextPercent: 36, contextTokens: 359_000, contextWindowSize: 1_000_000, compactWindowSize: 1_000_000 }
+    const output = plain(renderLines(data, EMPTY_RESULT, layout))
+    expect(output).toContain("359k/1m")
+    expect(output).not.toContain("(1m)")
+  })
+
+  test("shows only the model window when the auto-compact window is unknown", () => {
+    const data = { ...MINIMAL_DATA, contextPercent: 5, contextTokens: 20_000, contextWindowSize: 1_000_000, compactWindowSize: null }
+    expect(plain(renderLines(data, EMPTY_RESULT, layout))).toContain("20k (1m)")
   })
 
   test("includes repo name when provided", () => {

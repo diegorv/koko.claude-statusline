@@ -72,7 +72,7 @@ export function mapOpenCodeSnapshot(input: OpenCodeInput): AgentSnapshot {
       agent: "opencode", model: clean(input.model?.name ?? "OpenCode"),
       effortLevel: effort(input.model?.variant),
       contextPercent: tokens !== null && capacity !== null ? Math.min(100, tokens / capacity * 100) : null,
-      contextTokens: tokens, contextWindowSize: capacity,
+      contextTokens: tokens, contextWindowSize: capacity, compactWindowSize: capacity,
       cost: input.cost !== undefined && Number.isFinite(input.cost) && input.cost >= 0 ? input.cost : null,
       costEstimated: null,
       durationMs: null, linesAdded: null, linesRemoved: null,

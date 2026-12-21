@@ -6,7 +6,7 @@ import { render } from "../../src/ui/render.ts"
 const snapshot: AgentSnapshot = {
   data: {
     agent: "antigravity", model: "模型 👩‍💻", effortLevel: "xhigh", state: "working",
-    contextPercent: null, contextTokens: null, contextWindowSize: null,
+    contextPercent: null, contextTokens: null, contextWindowSize: null, compactWindowSize: null,
     cost: 0.42, costEstimated: true, durationMs: null, linesAdded: null, linesRemoved: null,
     cwd: "", sessionName: "café", sessionId: "session", rateLimits: [], vimMode: null,
     worktree: "feature", outputStyle: null,
