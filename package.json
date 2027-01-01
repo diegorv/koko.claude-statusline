@@ -2,8 +2,8 @@
   "name": "claude-statusline",
   "version": "0.5.1",
   "devDependencies": {
-    "@types/bun": "^1.4.5",
-    "typescript": "^7.0.2"
+    "@types/bun": "^1.5.0",
+    "typescript": "^7.1.2"
   },
   "scripts": {
     "test": "bun test",
